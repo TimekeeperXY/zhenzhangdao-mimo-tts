@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#17378f" />
+  <title>向光配音工作站</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><i></i><b></b></div>
+        <div><div class="brand-name">向光而行</div><div class="brand-sub">VOICE STATION</div></div>
+      </div>
+      <div class="side-label">工作空间</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="synth"><span class="nav-icon">◒</span><span>语音合成</span><em>01</em></button>
+        <button class="nav-item" data-view="design"><span class="nav-icon">✦</span><span>音色设计</span><em>02</em></button>
+        <button class="nav-item" data-view="clone"><span class="nav-icon">◉</span><span>音色克隆</span><em>03</em></button>
+        <button class="nav-item" data-view="dialogue"><span class="nav-icon">☷</span><span>多人对话</span><em>04</em></button>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▦</span><span>音色库</span><em>05</em></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="mcp-card"><div class="mcp-top"><span class="status-dot"></span><span>MCP 已就绪</span></div><p>让本地 Agent 直接参与配音和对话编辑。</p><button id="copyMcp" class="text-button">复制连接地址 ↗</button></div>
+      <button class="settings-link" data-action="settings"><span>⚙</span> 工作站设置</button>
+      <div class="side-footer"><span>VI / 01</span><span>LOCAL FIRST</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="crumb"><span>配音工作站</span><i>/</i><strong id="viewTitle">语音合成</strong></div><div class="top-actions"><div class="api-state" id="apiState"><span class="status-dot"></span> API 未连接</div><button class="icon-button" data-action="settings" aria-label="设置">⚙</button><div class="avatar">向</div></div></header>
+      <div id="appContent" class="content"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <dialog id="settingsDialog" class="settings-dialog">
+    <div class="dialog-head"><div><div class="eyebrow">WORKSTATION / SETTINGS</div><h2>连接 MiMo API</h2></div><button class="close-button" data-action="close-settings">×</button></div>
+    <p class="dialog-intro">API Key 只保存在当前电脑的 data/config.json 中，不会上传到其他服务。</p>
+    <label class="field-label">API Key<input id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off" /></label>
+    <label class="field-label">API Base URL<input id="baseUrlInput" type="url" value="https://api.xiaomimimo.com/v1" /></label>
+    <div class="dialog-actions"><button class="button ghost" data-action="close-settings">取消</button><button class="button primary" id="saveSettings">保存连接</button></div>
+  </dialog>
+  <script src="/app.js?v=3" type="module"></script>
+</body>
+</html>
