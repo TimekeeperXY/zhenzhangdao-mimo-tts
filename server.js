@@ -103,7 +103,7 @@ async function handleMcp(req, res) {
   let input; try { input = await bodyOf(req); } catch (e) { return send(res, 400, { error: e.message }); }
   const { id = null, method, params = {} } = input;
   try {
-    if (method === 'initialize') return send(res, 200, mcpResponse(id, { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'xiangguang-voice-station', version: '0.3.0' } }));
+    if (method === 'initialize') return send(res, 200, mcpResponse(id, { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'xiangguang-voice-station', version: '0.3.1' } }));
     if (method === 'notifications/initialized') return res.writeHead(202).end();
     if (method === 'tools/list') return send(res, 200, mcpResponse(id, { tools: [
       { name: 'synthesize_speech', description: '使用 MiMo 生成一段语音，返回可播放的 WAV data URL。', inputSchema: { type: 'object', properties: { text: { type: 'string' }, instruction: { type: 'string' }, voice: { type: 'string' }, model: { type: 'string' } }, required: ['text'] } },
