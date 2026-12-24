@@ -103,8 +103,8 @@ async function handleMcp(req, res) {
   let input; try { input = await bodyOf(req); } catch (e) { return send(res, 400, { error: e.message }); }
   const { id = null, method, params = {} } = input;
   try {
-    if (method === 'initialize') return send(res, 200, mcpResponse(id, { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'xiangguang-voice-station', version: '0.1.0' } }));
-    if (method === 'notifications/initialized') return send(res, 200, {});
+    if (method === 'initialize') return send(res, 200, mcpResponse(id, { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'xiangguang-voice-station', version: '0.3.0' } }));
+    if (method === 'notifications/initialized') return res.writeHead(202).end();
     if (method === 'tools/list') return send(res, 200, mcpResponse(id, { tools: [
       { name: 'synthesize_speech', description: '使用 MiMo 生成一段语音，返回可播放的 WAV data URL。', inputSchema: { type: 'object', properties: { text: { type: 'string' }, instruction: { type: 'string' }, voice: { type: 'string' }, model: { type: 'string' } }, required: ['text'] } },
       { name: 'list_voices', description: '列出内置和已保存的音色。', inputSchema: { type: 'object', properties: {} } },
@@ -127,8 +127,8 @@ async function route(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname === '/mcp' && req.method === 'POST') return handleMcp(req, res);
   if (url.pathname.startsWith('/api/')) {
-    if (url.pathname === '/api/config' && req.method === 'GET') { const c = await readJson(configFile, {}); return send(res, 200, { apiKeySet: Boolean(c.apiKey), baseUrl: c.baseUrl, defaultModel: c.defaultModel }); }
-    if (url.pathname === '/api/config' && req.method === 'PUT') { const incoming = await bodyOf(req); const current = await readJson(configFile, {}); const next = { ...current, baseUrl: cleanUrl(incoming.baseUrl || current.baseUrl), defaultModel: incoming.defaultModel || current.defaultModel }; if (typeof incoming.apiKey === 'string' && incoming.apiKey.trim()) next.apiKey = incoming.apiKey.trim(); await writeJson(configFile, next); return send(res, 200, { apiKeySet: Boolean(next.apiKey), baseUrl: next.baseUrl, defaultModel: next.defaultModel }); }
+    if (url.pathname === '/api/config' && req.method === 'GET') { const c = await readJson(configFile, {}); return send(res, 200, { guideSeen: Boolean(c.guideSeen), apiKeySet: Boolean(c.apiKey), baseUrl: c.baseUrl, defaultModel: c.defaultModel }); }
+    if (url.pathname === '/api/config' && req.method === 'PUT') { const incoming = await bodyOf(req); const current = await readJson(configFile, {}); const next = { ...current, baseUrl: cleanUrl(incoming.baseUrl || current.baseUrl), defaultModel: incoming.defaultModel || current.defaultModel }; if (incoming.guideSeen === true) next.guideSeen = true; if (typeof incoming.apiKey === 'string' && incoming.apiKey.trim()) next.apiKey = incoming.apiKey.trim(); await writeJson(configFile, next); return send(res, 200, { apiKeySet: Boolean(next.apiKey), baseUrl: next.baseUrl, defaultModel: next.defaultModel }); }
     if (url.pathname === '/api/voices' && req.method === 'GET') { return send(res, 200, [...builtInVoices, ...(await readJson(voicesFile, []))]); }
     if (url.pathname === '/api/voices' && req.method === 'POST') { const voice = { id: `custom_${Date.now()}`, type: 'custom', createdAt: new Date().toISOString(), ...(await bodyOf(req)) }; const list = await readJson(voicesFile, []); list.push(voice); await writeJson(voicesFile, list); return send(res, 201, voice); }
     if (url.pathname.startsWith('/api/voices/') && req.method === 'DELETE') { const id = decodeURIComponent(url.pathname.split('/').pop()); const list = (await readJson(voicesFile, [])).filter(v => v.id !== id); await writeJson(voicesFile, list); return send(res, 200, { ok: true }); }
@@ -138,7 +138,7 @@ async function route(req, res) {
   }
   let filePath = url.pathname === '/' ? path.join(publicDir, 'index.html') : path.join(publicDir, url.pathname.replace(/^\//, ''));
   if (!filePath.startsWith(publicDir)) return text(res, 403, 'Forbidden');
-  try { const content = await fs.readFile(filePath); const ext = path.extname(filePath); const type = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' }[ext] || 'application/octet-stream'; res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store, no-cache, must-revalidate' }); res.end(content); } catch { text(res, 404, 'Not found'); }
+  try { const content = await fs.readFile(filePath); const ext = path.extname(filePath); const type = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' }[ext] || 'application/octet-stream'; res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store, no-cache, must-revalidate' }); res.end(content); } catch { text(res, 404, 'Not found'); }
 }
 
 export async function startServer(requestedPort = port) {
@@ -149,5 +149,5 @@ export async function startServer(requestedPort = port) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  startServer().then(() => console.log(`向光配音工作站已启动：http://127.0.0.1:${port}`)).catch(error => { console.error(error); process.exitCode = 1; });
+  startServer().then(() => console.log(`真涨岛配音工作站已启动：http://127.0.0.1:${port}`)).catch(error => { console.error(error); process.exitCode = 1; });
 }

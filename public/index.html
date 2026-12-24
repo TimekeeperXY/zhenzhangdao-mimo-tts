@@ -4,18 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#17378f" />
-  <title>向光配音工作站</title>
+  <link rel="icon" type="image/png" href="/zhenzhangdao.png">
+  <title>真涨岛配音工作站</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=3" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark"><span></span><i></i><b></b></div>
-        <div><div class="brand-name">向光而行</div><div class="brand-sub">VOICE STATION</div></div>
+        <img class="brand-mark" src="/zhenzhangdao.png" alt="真涨岛">
+        <div><div class="brand-name">配音工作站</div><div class="brand-sub">VOICE STATION</div></div>
       </div>
       <div class="side-label">工作空间</div>
       <nav class="nav-list">
@@ -26,23 +27,42 @@
         <button class="nav-item" data-view="library"><span class="nav-icon">▦</span><span>音色库</span><em>05</em></button>
       </nav>
       <div class="sidebar-spacer"></div>
-      <div class="mcp-card"><div class="mcp-top"><span class="status-dot"></span><span>MCP 已就绪</span></div><p>让本地 Agent 直接参与配音和对话编辑。</p><button id="copyMcp" class="text-button">复制连接地址 ↗</button></div>
+      <div class="mcp-card"><div class="mcp-top"><span class="status-dot"></span><span>MCP 已就绪</span></div><p>保持工作站开启，将接入指令粘贴给本机 AI Agent。</p><button id="copyMcp" class="text-button">获取接入指令 ↗</button></div>
       <button class="settings-link" data-action="settings"><span>⚙</span> 工作站设置</button>
-      <div class="side-footer"><span>VI / 01</span><span>LOCAL FIRST</span></div>
+
     </aside>
     <main class="main">
-      <header class="topbar"><div class="crumb"><span>配音工作站</span><i>/</i><strong id="viewTitle">语音合成</strong></div><div class="top-actions"><div class="api-state" id="apiState"><span class="status-dot"></span> API 未连接</div><button class="icon-button" data-action="settings" aria-label="设置">⚙</button><div class="avatar">向</div></div></header>
+      <header class="topbar"><div class="crumb"><span>真涨岛配音工作站</span><i>/</i><strong id="viewTitle">语音合成</strong></div><div class="top-actions"><button id="help" class="help-link">如何使用本功能</button><div class="api-state" id="apiState"><span class="status-dot"></span> API 未连接</div><button class="icon-button" data-action="settings" aria-label="设置">⚙</button></div></header>
       <div id="appContent" class="content"></div>
+      <footer class="copyright">© 2026 武汉向光而行科技有限公司 版权所有</footer>
     </main>
   </div>
   <div id="toast" class="toast"></div>
   <dialog id="settingsDialog" class="settings-dialog">
     <div class="dialog-head"><div><div class="eyebrow">WORKSTATION / SETTINGS</div><h2>连接 MiMo API</h2></div><button class="close-button" data-action="close-settings">×</button></div>
-    <p class="dialog-intro">API Key 只保存在当前电脑的 data/config.json 中，不会上传到其他服务。</p>
+    <p class="dialog-intro">密钥保存在本机，生成时会发送至下方 API 地址。请勿把密钥发给 AI Agent。</p>
+    <details id="keyHelp" class="key-help">
+      <summary>如何申请 mimo-v2.5-tts 的 API Key？</summary>
+      <ol>
+        <li>打开 <a href="https://mimo.mi.com/platform" target="_blank" rel="noopener noreferrer">小米 MiMo 开放平台 ↗</a>，使用小米账号登录。</li>
+        <li>进入「控制台 → API Keys」，创建按量付费的 API Key。密钥只在创建时完整显示，请立即复制并妥善保管。</li>
+        <li>把 sk- 开头的密钥粘贴到下方，保留默认地址，点击「保存连接」。在语音合成页生成一句短文本验证。</li>
+      </ol>
+      <p>调用可能产生费用，请在控制台确认模型权限和可用额度。<a href="https://mimo.mi.com/docs/zh-CN/quick-start/faq/api-integration" target="_blank" rel="noopener noreferrer">官方说明 ↗</a></p>
+    </details>
     <label class="field-label">API Key<input id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off" /></label>
     <label class="field-label">API Base URL<input id="baseUrlInput" type="url" value="https://api.xiaomimimo.com/v1" /></label>
+    <button class="help-link" id="settingsMcp">如何连接 AI Agent？</button><div id="settingsError" role="alert"></div>
     <div class="dialog-actions"><button class="button ghost" data-action="close-settings">取消</button><button class="button primary" id="saveSettings">保存连接</button></div>
   </dialog>
-  <script src="/app.js?v=3" type="module"></script>
+  <dialog class="settings-dialog guide" id="guide" aria-labelledby="guideTitle"></dialog>
+  <dialog class="settings-dialog guide" id="agent" aria-labelledby="agentTitle">
+    <div class="dialog-head"><div><div class="eyebrow">MCP / LOCAL</div><h2 id="agentTitle">让 AI Agent 接入工作站</h2></div><button class="close-button" aria-label="关闭" id="closeAgent">×</button></div>
+    <p>保持工作站运行，复制下方指令，粘贴给同一台电脑上支持 MCP 的 AI Agent。按提示批准配置，必要时重启客户端。</p>
+    <textarea readonly id="agentText" aria-label="MCP 接入指令"></textarea>
+    <p>如果工作站端口变了，请重新复制指令。远程 Agent 无法直接访问这个本机地址。</p>
+    <div class="dialog-actions"><span role="status" id="copyStatus"></span><button class="button primary" id="copyPrompt">复制接入指令</button></div>
+  </dialog>
+  <script src="/app.js?v=4" type="module"></script>
 </body>
 </html>

@@ -1,5 +1,12 @@
 const path = require('node:path');
+const fs = require('node:fs');
 const { app, BrowserWindow, shell } = require('electron');
+
+// Reuse an existing pre-rename profile without moving the user's files.
+const oldProfile = path.join(app.getPath('appData'), '向光配音工作站');
+if (app.isPackaged && fs.existsSync(path.join(oldProfile, 'data'))) {
+  app.setPath('userData', oldProfile);
+}
 
 let server;
 let serverPort;
@@ -16,7 +23,7 @@ async function startEmbeddedServer() {
       if (error.code !== 'EADDRINUSE') throw error;
     }
   }
-  throw new Error('无法为向光配音工作站找到可用端口');
+  throw new Error('无法为真涨岛配音工作站找到可用端口');
 }
 
 async function createWindow() {
@@ -26,9 +33,9 @@ async function createWindow() {
     height: 940,
     minWidth: 1050,
     minHeight: 720,
-    title: '向光配音工作站',
+    title: '真涨岛配音工作站',
     backgroundColor: '#f7f9ff',
-    icon: path.join(__dirname, 'build', 'xiangguang-icon.png'),
+    icon: path.join(__dirname, 'public', 'zhenzhangdao.png'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false }
   });

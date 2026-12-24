@@ -1,8 +1,9 @@
 {
   "name": "xiangguang-voice-station",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "向光而行 · MiMo 配音工作站",
+  "description": "真涨岛配音工作站",
+  "author": "武汉向光而行科技有限公司",
   "type": "module",
   "main": "electron-main.cjs",
   "scripts": {
@@ -13,14 +14,16 @@
   },
   "build": {
     "appId": "com.xiangguang.voice-station",
-    "productName": "向光配音工作站",
+    "productName": "真涨岛配音工作站",
+    "copyright": "© 2026 武汉向光而行科技有限公司",
     "asar": true,
-    "files": ["public/**/*", "server.js", "electron-main.cjs", "package.json", "build/xiangguang-icon.png"],
-    "icon": "build/xiangguang.ico",
+    "extraResources": [{ "from": "welcome", "to": "welcome", "filter": ["index.html", "*.png"] }],
+    "files": ["public/**/*", "server.js", "electron-main.cjs", "package.json"],
+    "icon": "public/zhenzhangdao.png",
     "extraMetadata": { "main": "electron-main.cjs" },
     "directories": { "output": "release" },
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "向光配音工作站-${version}-Setup.${ext}", "signAndEditExecutable": false },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "真涨岛配音工作站-${version}-Setup.${ext}", "signExecutable": false },
+    "nsis": { "include": "build/installer.nsh",  "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
   },
   "devDependencies": {
     "electron": "^36.3.2",
