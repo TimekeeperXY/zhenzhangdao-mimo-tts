@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const publicDir = path.join(__dirname, 'public');
 const dataDir = process.env.XIANGGUANG_DATA_DIR || path.join(__dirname, 'data');
 const configFile = path.join(dataDir, 'config.json');
